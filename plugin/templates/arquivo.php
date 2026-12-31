@@ -7,6 +7,7 @@ $tinti_tipo = null;
 foreach ( tinti_tipos() as $tinti_slug => $tinti_t ) {
 	if ( 'post' === $tinti_t['base'] ? is_category( $tinti_slug ) : is_post_type_archive( $tinti_slug ) ) {
 		$tinti_tipo = $tinti_t;
+		$tinti_chave_tipo = $tinti_slug;
 		break;
 	}
 }
@@ -22,6 +23,9 @@ foreach ( tinti_tipos() as $tinti_slug => $tinti_t ) {
 			endwhile;
 			?>
 		</div>
+		<?php if ( ! tinti_recentes( $tinti_chave_tipo, 1 ) ) : ?>
+			<p class="center">Em breve, novidades por aqui.</p>
+		<?php endif; ?>
 		<?php the_posts_pagination(); ?>
 	</section>
 </main>

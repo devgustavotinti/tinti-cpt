@@ -1,13 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 $tinti_inicio = 'home' === tinti_modelo() ? '' : home_url( '/' );
-$tinti_menu   = tinti_cfg( 'menu' );
-// Item de menu de um tipo só aparece quando há publicação.
-foreach ( array_keys( tinti_tipos() ) as $tinti_slug ) {
-	if ( ! tinti_recentes( $tinti_slug, 1 ) ) {
-		unset( $tinti_menu[ $tinti_slug ] );
-	}
-}
+$tinti_menu   = tinti_menu();
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
