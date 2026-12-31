@@ -1,0 +1,25 @@
+/* [tinti_lista] em páginas fora dos modelos do plugin (Elementor, blocos). Tudo preso a .tinti-lista. */
+.tinti-lista { --lista-azul: var(--blue, #073b9b); font-family: Inter, system-ui, sans-serif; color: #141613; }
+.tinti-lista * { box-sizing: border-box; }
+.tinti-lista .head { max-width: 720px; margin: 0 auto 56px; text-align: center; }
+.tinti-lista .head h2 { margin: 0; font: 500 clamp(30px, 4vw, 50px)/1.05 'Inter Tight', Inter, sans-serif; letter-spacing: -.035em; color: #141613; }
+.tinti-lista .head p { margin: 22px 0 0; color: #5c6058; }
+.tinti-lista .head p.eyebrow { margin: 0 0 22px; color: var(--lista-azul); font: 500 12px 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
+.tinti-lista .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.tinti-lista .card { display: flex; flex-direction: column; align-items: flex-start; margin: 0; padding: 8px 8px 28px; background: #fff; border: 1px solid #d8d5ca; border-radius: 22px; }
+.tinti-lista .media { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: #e7e5dc; }
+.tinti-lista .media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+.tinti-lista .card:hover .media img { transform: scale(1.04); }
+.tinti-lista .card > :not(.media) { margin-left: 20px; margin-right: 20px; }
+.tinti-lista .meta { margin-top: 24px; margin-bottom: 0; color: var(--lista-azul); font: 500 11px 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
+.tinti-lista .card h3 { margin-top: 18px; margin-bottom: 10px; font: 500 23px/1.2 'Inter Tight', Inter, sans-serif; letter-spacing: -.02em; color: #141613; overflow-wrap: anywhere; }
+.tinti-lista .card p:not(.meta) { margin-top: 0; margin-bottom: 18px; color: #5c6058; font-size: 15px; }
+.tinti-lista .link { margin-top: auto; padding-bottom: 3px; border-bottom: 1px solid currentColor; color: #141613; font: 500 11px 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+.tinti-lista .link:hover { color: var(--lista-azul); }
+.tinti-lista .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tinti-lista .center { margin: 48px 0 0; text-align: center; }
+.tinti-lista .btn { display: inline-block; padding: 17px 24px; border: 1px solid #14161340; border-radius: 999px; color: #141613; font: 500 12px 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+.tinti-lista .btn:hover { background: #141613; color: #fff; }
+.tinti-lista .vazio { margin: 0; text-align: center; color: #5c6058; }
+@media (max-width: 1024px) { .tinti-lista .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .tinti-lista .grid { grid-template-columns: minmax(0, 1fr); } .tinti-lista .card { border-radius: 16px; } }

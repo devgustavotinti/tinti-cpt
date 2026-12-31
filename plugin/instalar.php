@@ -27,7 +27,8 @@ function tinti_instalar() {
 			'fields'      => 'ids',
 		)
 	);
-	if ( $existe ) {
+	// Site que já tem uma página inicial própria (Elementor, por exemplo) não ganha outra.
+	if ( $existe || 'page' === get_option( 'show_on_front' ) ) {
 		return;
 	}
 	$conteudo = str_replace( '{{assets}}', TINTI_CLIENTE_URL, file_get_contents( TINTI_DIR . 'cliente/home.html' ) );

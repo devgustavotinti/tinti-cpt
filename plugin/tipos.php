@@ -160,24 +160,32 @@ function tinti_card( $post_id ) {
 	<?php
 }
 
-/** [tinti_lista tipo="obras" quantidade="6"]: fica escondida enquanto não houver publicação. */
+/**
+ * [tinti_lista tipo="obras" quantidade="6" titulo="nao"]
+ * Com título próprio, some enquanto não houver publicação. Com titulo="nao" (o título já está na página), avisa que vem novidade.
+ */
 add_shortcode(
 	'tinti_lista',
 	function ( $atributos ) {
-		$atributos = shortcode_atts( array( 'tipo' => '', 'quantidade' => 6 ), $atributos );
+		$atributos = shortcode_atts( array( 'tipo' => '', 'quantidade' => 6, 'titulo' => 'sim' ), $atributos );
 		$slug      = sanitize_key( $atributos['tipo'] );
 		$tipo      = tinti_tipo( $slug );
+		$titulo    = 'nao' !== $atributos['titulo'];
 		$itens     = $tipo ? tinti_recentes( $slug, absint( $atributos['quantidade'] ) ) : array();
 		if ( ! $itens ) {
-			return '';
+			return ! $tipo || $titulo ? '' : '<div class="tinti-lista"><p class="vazio">Em breve, novidades por aqui.</p></div>';
 		}
 		ob_start();
 		?>
-		<section id="<?php echo esc_attr( $slug ); ?>">
+		<div class="tinti-lista">
+		<?php if ( $titulo ) : ?>
+			<section id="<?php echo esc_attr( $slug ); ?>">
 			<div class="head center reveal"><p class="eyebrow"><?php echo esc_html( $tipo['etiqueta'] ); ?></p><h2><?php echo esc_html( $tipo['titulo'] ); ?></h2><?php if ( $tipo['texto'] ) : ?><p><?php echo esc_html( $tipo['texto'] ); ?></p><?php endif; ?></div>
+		<?php endif; ?>
 			<div class="grid three"><?php array_map( 'tinti_card', $itens ); ?></div>
 			<p class="center"><a class="btn btn-outline" href="<?php echo esc_url( tinti_link_lista( $slug ) ); ?>">Ver tudo</a></p>
-		</section>
+		<?php echo $titulo ? '</section>' : ''; ?>
+		</div>
 		<?php
 		return ob_get_clean();
 	}
