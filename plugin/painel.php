@@ -41,20 +41,23 @@ function tinti_painel_lista() {
 	if ( isset( $_GET['salvo'] ) ) {
 		echo '<div class="notice notice-success is-dismissible"><p>Salvo.</p></div>';
 	}
-	echo '<table class="widefat striped"><thead><tr><th>Nome</th><th>Como é salvo</th><th>Campos</th><th>Para listar numa página</th><th>Ações</th></tr></thead><tbody>';
+	tinti_painel_home();
+	echo '<table class="widefat striped"><thead><tr><th>Nome</th><th>Como é salvo</th><th>Campos</th><th>Onde aparece</th><th>Para listar em outra página</th><th>Ações</th></tr></thead><tbody>';
 	foreach ( tinti_tipos() as $slug => $tipo ) {
 		$editar  = admin_url( 'admin.php?page=tinti-cpt&acao=editar&tipo=' . $slug );
 		$excluir = wp_nonce_url( admin_url( 'admin-post.php?action=tinti_excluir&tipo=' . $slug ), 'tinti_excluir_' . $slug );
 		echo '<tr><td><strong><a href="' . esc_url( $editar ) . '">' . esc_html( $tipo['plural'] ) . '</a></strong></td>';
 		echo '<td>' . ( 'post' === $tipo['base'] ? 'Post comum, categoria ' : 'CPT ' ) . '<code>' . esc_html( $slug ) . '</code></td>';
 		echo '<td>' . esc_html( implode( ', ', wp_list_pluck( $tipo['campos'], 'rotulo' ) ) ) . '</td>';
+		echo '<td>Seção "' . esc_html( $tipo['titulo'] ) . '" na home (com publicação) e <a href="' . esc_url( tinti_link_lista( $slug ) ) . '" target="_blank">página de listagem</a></td>';
 		echo '<td><code>[tinti_lista tipo="' . esc_html( $slug ) . '"]</code></td>';
 		echo '<td><a href="' . esc_url( $editar ) . '">Editar</a> | <a href="' . esc_url( $excluir ) . '" onclick="return confirm(\'Remover este tipo? As publicações continuam no banco, mas deixam de aparecer.\')">Excluir</a></td></tr>';
 	}
 	if ( ! tinti_tipos() ) {
-		echo '<tr><td colspan="5">Nenhum tipo cadastrado.</td></tr>';
+		echo '<tr><td colspan="6">Nenhum tipo cadastrado.</td></tr>';
 	}
 	echo '</tbody></table>';
+	tinti_painel_chave();
 }
 
 function tinti_linha_de_campo( $i, $chave, $campo ) {
@@ -211,6 +214,87 @@ add_action(
 		unset( $tipos[ $slug ] );
 		update_option( 'tinti_tipos', $tipos );
 		update_option( 'tinti_atualizar_links', 1 );
+		wp_safe_redirect( admin_url( 'admin.php?page=tinti-cpt&salvo=1' ) );
+		exit;
+	}
+);
+
+/** A home criada na ativação, ou null. */
+function tinti_pagina_home() {
+	$paginas = get_posts(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'any',
+			'meta_key'    => '_wp_page_template',
+			'meta_value'  => 'tinti-home',
+			'numberposts' => 1,
+		)
+	);
+	return $paginas ? $paginas[0] : null;
+}
+
+function tinti_painel_home() {
+	$home = tinti_pagina_home();
+	if ( ! $home ) {
+		return;
+	}
+	echo '<div class="card" style="max-width:none"><h2>Página inicial</h2>';
+	if ( 'publish' === $home->post_status && 'page' === get_option( 'show_on_front' ) && (int) get_option( 'page_on_front' ) === $home->ID ) {
+		echo '<p>"' . esc_html( $home->post_title ) . '" está publicada e é a página inicial. <a href="' . esc_url( home_url( '/' ) ) . '" target="_blank">Ver o site</a> | <a href="' . esc_url( get_edit_post_link( $home->ID ) ) . '">Editar textos</a></p>';
+	} else {
+		echo '<p>"' . esc_html( $home->post_title ) . '" ainda não é a página inicial do site.</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tinti_publicar_home">';
+		wp_nonce_field( 'tinti_publicar_home' );
+		submit_button( 'Publicar e usar como página inicial', 'primary', 'submit', false );
+		echo '</form>';
+	}
+	echo '</div>';
+}
+
+add_action(
+	'admin_post_tinti_publicar_home',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'publish_pages' ) ) {
+			wp_die( 'Sem permissão.' );
+		}
+		check_admin_referer( 'tinti_publicar_home' );
+		$home = tinti_pagina_home();
+		if ( $home ) {
+			wp_publish_post( $home->ID );
+			// Rascunho nunca publicado não tem endereço; garante o definido no SEO.
+			wp_update_post( array( 'ID' => $home->ID, 'post_name' => tinti_cfg( 'home', 'slug' ), 'post_status' => 'publish' ) );
+			update_option( 'show_on_front', 'page' );
+			update_option( 'page_on_front', $home->ID );
+			do_action( 'litespeed_purge_all' );
+		}
+		wp_safe_redirect( admin_url( 'admin.php?page=tinti-cpt&salvo=1' ) );
+		exit;
+	}
+);
+
+function tinti_painel_chave() {
+	$tem = (bool) get_option( 'tinti_github_chave' );
+	echo '<h2>Atualizações pelo GitHub</h2><p>Versão instalada: <strong>' . esc_html( TINTI_VERSAO ) . '</strong>. Se o repositório for privado, cole aqui uma chave do GitHub só de leitura (Fine-grained token, acesso apenas a <code>' . esc_html( TINTI_REPO ) . '</code>, permissão Contents: Read-only).</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="tinti_chave">';
+	wp_nonce_field( 'tinti_chave' );
+	echo '<input type="password" class="regular-text" name="chave" autocomplete="off" placeholder="' . ( $tem ? 'Chave salva. Cole outra para trocar.' : 'github_pat_...' ) . '"> ';
+	submit_button( 'Salvar chave', 'secondary', 'submit', false );
+	echo '</form>';
+}
+
+add_action(
+	'admin_post_tinti_chave',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Sem permissão.' );
+		}
+		check_admin_referer( 'tinti_chave' );
+		$chave = sanitize_text_field( wp_unslash( isset( $_POST['chave'] ) ? $_POST['chave'] : '' ) );
+		if ( $chave ) {
+			update_option( 'tinti_github_chave', $chave, false );
+			delete_site_transient( 'tinti_cpt_manifesto' );
+			delete_site_transient( 'update_plugins' );
+		}
 		wp_safe_redirect( admin_url( 'admin.php?page=tinti-cpt&salvo=1' ) );
 		exit;
 	}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tinti CPT
  * Description: Cria tipos de conteúdo (CPT) e campos pelo painel, aplica o design do cliente e entrega a home. Os dados de cada cliente ficam na pasta "cliente".
- * Version: 1.0.1
+ * Version: 1.1.0
  * Author: Tinti Marketing
  * Author URI: https://tintimarketing.com.br/
  * Requires at least: 6.4
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TINTI_VERSAO', '1.0.1' );
+define( 'TINTI_VERSAO', '1.1.0' );
 define( 'TINTI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TINTI_URL', plugin_dir_url( __FILE__ ) );
 define( 'TINTI_CLIENTE_URL', TINTI_URL . 'cliente/assets/' );
@@ -44,6 +44,7 @@ require TINTI_DIR . 'tipos.php';
 require TINTI_DIR . 'painel.php';
 require TINTI_DIR . 'instalar.php';
 require TINTI_DIR . 'admin.php';
+require TINTI_DIR . 'atualizar.php';
 
 add_action(
 	'after_setup_theme',

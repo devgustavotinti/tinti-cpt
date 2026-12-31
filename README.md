@@ -6,7 +6,8 @@ Plugin WordPress da Tinti Marketing: cria tipos de conteúdo (CPT) e campos pelo
 
 - `plugin/`: o código, igual para todos os clientes.
 - `clientes/<nome>/`: `config.php` (contatos, cores, SEO e tipos iniciais), `home.html` (seções da home) e `assets/`.
-- `dist/`: zips gerados (não vão para o repositório).
+- `dist/`: pacote de atualização, só código (vai para o repositório).
+- `build/`: zips de primeira instalação, com os dados do cliente (não vão).
 
 ## Gerar o zip de um cliente
 
@@ -21,8 +22,13 @@ Instale em **Plugins → Adicionar → Enviar plugin**. A ativação cria os tip
 - **Tinti CPT:** criar e editar tipos e campos. Cada tipo pode ser um CPT próprio ou um post comum numa categoria.
 - `[tinti_lista tipo="obras"]`: lista os itens de um tipo numa página.
 
-## Atualizar
+## Publicar uma atualização
 
-Altere o código, aumente `Version` em `plugin/tinti-cpt.php`, gere o zip e envie no painel do site, escolhendo substituir o plugin atual. A home já criada e os tipos editados no painel não são sobrescritos.
+1. Altere o código e aumente a versão em `plugin/tinti-cpt.php` (cabeçalho e `TINTI_VERSAO`) e em `update.json`.
+2. Rode `.\empacotar.ps1` para gerar `dist/tinti-cpt.zip`.
+3. Faça commit e push na `main`.
+4. No site: **Plugins → Verificar atualizações** e atualize.
+
+O pacote de atualização não tem dados de cliente; o plugin preserva a pasta `cliente` do site. Repositório privado exige uma chave só de leitura, salva em **Tinti CPT**.
 
 Não coloque senhas nem dados de acesso de clientes neste repositório.
