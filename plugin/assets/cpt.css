@@ -1,0 +1,29 @@
+/* Telas de obras e projetos. Reaproveita o desenho da home (styles.css). */
+.admin-bar .top { top: 32px; }
+@media (max-width: 782px) { .admin-bar .top { top: 46px; } }
+
+.item-card h3 { overflow-wrap: anywhere; }
+.item-card .media { background: var(--sand); }
+
+main > section.item-topo { padding-bottom: 0; }
+.item-topo h1 { max-width: 900px; font-size: clamp(34px, 5vw, 62px); }
+.item-capa { margin-top: 40px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); }
+.item-capa img { width: 100%; height: 100%; object-fit: cover; }
+
+.item-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(32px, 6vw, 80px); align-items: start; }
+.item-texto > * { max-width: 100%; }
+.item-texto img { height: auto; border-radius: var(--radius-sm); }
+.item-texto h2 { margin: 32px 0 16px; font-size: 32px; }
+.item-texto h3 { margin: 24px 0 12px; }
+.item-texto ul, .item-texto ol { margin: 0 0 18px; padding-left: 22px; }
+.item-texto ul { list-style: disc; }
+.item-texto ol { list-style: decimal; }
+.item-corpo aside .rows { margin: 0 0 24px; border-top: 0; }
+.item-corpo aside .rows > div { flex-direction: column; align-items: flex-start; gap: 4px; }
+.item-corpo aside dt { flex: none; }
+.item-corpo aside .btn { width: 100%; }
+
+.nav-links { display: flex; justify-content: center; gap: 12px; margin-top: 40px; }
+
+@media (max-width: 900px) { .item-corpo { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .item-capa { aspect-ratio: 4 / 3; } }
