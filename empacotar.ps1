@@ -1,7 +1,8 @@
 # Monta o zip instalavel de um cliente: nucleo do plugin + pasta do cliente.
 param([Parameter(Mandatory)][string]$Cliente)
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-$zip = "$PSScriptRoot\dist\tinti-cpt-$Cliente.zip"
+New-Item -ItemType Directory -Force "$PSScriptRoot\dist\$Cliente" | Out-Null
+$zip = "$PSScriptRoot\dist\$Cliente\tinti-cpt.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 $z = [IO.Compression.ZipFile]::Open($zip, 'Create')
 foreach ($par in @(@("$PSScriptRoot\plugin", 'tinti-cpt'), @("$PSScriptRoot\clientes\$Cliente", 'tinti-cpt/cliente'))) {
