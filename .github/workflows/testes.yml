@@ -31,3 +31,37 @@ jobs:
               assert {n for n in z.namelist() if not n.endswith('/')} == set(expected)
               assert all(z.read(n) == content for n, content in expected.items())
           PY
+  wordpress:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+          MYSQL_USER: wordpress
+          MYSQL_PASSWORD: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli
+          tools: wp-cli
+          coverage: none
+      - name: Instalar WordPress de homologação
+        run: |
+          mkdir -p /tmp/tinti-wp
+          wp --path=/tmp/tinti-wp core download --version=6.8
+          wp --path=/tmp/tinti-wp config create --dbname=wordpress --dbuser=wordpress --dbpass=wordpress --dbhost=127.0.0.1:3306
+          wp --path=/tmp/tinti-wp core install --url=http://localhost --title="Tinti Teste" --admin_user=admin --admin_password="test-only-123-password" --admin_email=admin@example.invalid --skip-email
+          wp --path=/tmp/tinti-wp plugin install "$GITHUB_WORKSPACE/dist/tinti-cpt.zip" --activate
+      - name: Testes integrados em WordPress
+        run: wp --path=/tmp/tinti-wp eval-file "$GITHUB_WORKSPACE/tests/wordpress-test.php"
