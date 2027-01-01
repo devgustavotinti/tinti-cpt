@@ -2,6 +2,22 @@
 
 Plugin WordPress da Tinti Marketing: cria tipos de conteúdo (CPT) e campos pelo painel, aplica o design do cliente e entrega a home já preparada para SEO. Não precisa do Elementor Pro nem do JetEngine.
 
+## Prévia do painel — versão 1.3.0
+
+Imagens ilustrativas baseadas nos campos e na estrutura do código da versão 1.3.0, com dados fictícios. Não são capturas de um WordPress em produção. A aparência pode variar conforme a versão do WordPress e os plugins de administração ativos.
+
+### Configuração do tipo de conteúdo e campos
+
+A Tinti Marketing define os campos, as opções e quais dados aparecem no site ou podem ser filtrados.
+
+![Prévia da configuração de CPT e campos para imobiliária](docs/imagens/painel-campos.png)
+
+### Cadastro do imóvel pelo cliente
+
+O cliente preenche os campos definidos, sem editar o código ou o layout do site.
+
+![Prévia do editor de imóveis com os campos personalizados](docs/imagens/cadastro-imovel.png)
+
 ## Pastas
 
 - `plugin/`: o código, igual para todos os clientes.
