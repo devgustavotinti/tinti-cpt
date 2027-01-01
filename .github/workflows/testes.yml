@@ -1,0 +1,67 @@
+name: Testes Tinti CPT
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.4', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '${{ matrix.php }}'
+          coverage: none
+      - name: Validar sintaxe PHP
+        run: find plugin tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Testes de campos e filtros
+        run: php tests/campos-test.php
+      - name: Validar pacote
+        run: |
+          unzip -t dist/tinti-cpt.zip
+          python3 - <<'PY'
+          import pathlib, zipfile
+          with zipfile.ZipFile('dist/tinti-cpt.zip') as z:
+              expected = {'tinti-cpt/' + p.relative_to('plugin').as_posix(): p.read_bytes()
+                          for p in pathlib.Path('plugin').rglob('*') if p.is_file()}
+              assert {n for n in z.namelist() if not n.endswith('/')} == set(expected)
+              assert all(z.read(n) == content for n, content in expected.items())
+          PY
+  wordpress:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+          MYSQL_USER: wordpress
+          MYSQL_PASSWORD: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli
+          tools: wp-cli
+          coverage: none
+      - name: Instalar WordPress de homologação
+        run: |
+          mkdir -p /tmp/tinti-wp
+          wp --path=/tmp/tinti-wp core download --version=6.8
+          wp --path=/tmp/tinti-wp config create --dbname=wordpress --dbuser=wordpress --dbpass=wordpress --dbhost=127.0.0.1:3306
+          wp --path=/tmp/tinti-wp core install --url=http://localhost --title="Tinti Teste" --admin_user=admin --admin_password="test-only-123-password" --admin_email=admin@example.invalid --skip-email
+          wp --path=/tmp/tinti-wp plugin install "$GITHUB_WORKSPACE/dist/tinti-cpt.zip" --activate
+      - name: Testes integrados em WordPress
+        run: wp --path=/tmp/tinti-wp eval-file "$GITHUB_WORKSPACE/tests/wordpress-test.php"

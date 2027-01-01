@@ -7,44 +7,24 @@ while ( have_posts() ) :
 	the_post();
 	$tinti_id      = get_the_ID();
 	$tinti_tipo    = tinti_tipo_do_post( $tinti_id );
-	$tinti_galeria = tinti_galeria( $tinti_id );
+	$tinti_galeria = ! empty( $tinti_tipo['galeria'] ) && ! post_password_required( $tinti_id ) ? tinti_galeria( $tinti_id ) : array();
 	$tinti_orcar   = tinti_whats( 'Olá! Vi "' . wp_strip_all_tags( get_the_title() ) . '" no site e gostaria de um orçamento.' );
 	?>
 	<main id="conteudo">
 		<section class="item-topo">
 			<p class="eyebrow"><?php echo esc_html( $tinti_tipo['singular'] ); ?></p>
 			<h1><?php the_title(); ?></h1>
-			<?php if ( has_post_thumbnail() ) : ?>
+			<?php if ( ! post_password_required( $tinti_id ) && has_post_thumbnail() ) : ?>
 				<div class="item-capa"><?php the_post_thumbnail( 'full', array( 'sizes' => '(max-width: 1240px) 100vw, 1240px', 'loading' => 'eager' ) ); ?></div>
 			<?php endif; ?>
 		</section>
 
 		<section class="item-corpo">
 			<div class="item-texto"><?php the_content(); ?></div>
-			<aside class="card">
-				<dl class="rows">
-					<?php
-					foreach ( $tinti_tipo['campos'] as $tinti_chave => $tinti_campo ) :
-						$tinti_valor = (string) get_post_meta( $tinti_id, 'tinti_' . $tinti_chave, true );
-						if ( '' === $tinti_valor ) {
-							continue;
-						}
-						?>
-						<div><dt><?php echo esc_html( $tinti_campo['rotulo'] ); ?></dt><dd>
-							<?php
-							if ( 'url' === $tinti_campo['tipo'] ) {
-								echo '<a href="' . esc_url( $tinti_valor ) . '" target="_blank" rel="noopener">Abrir link</a>';
-							} elseif ( 'date' === $tinti_campo['tipo'] ) {
-								echo esc_html( mysql2date( 'd/m/Y', $tinti_valor ) );
-							} else {
-								echo nl2br( esc_html( $tinti_valor ) );
-							}
-							?>
-						</dd></div>
-					<?php endforeach; ?>
-				</dl>
+			<?php if ( ! post_password_required( $tinti_id ) ) : ?><aside class="card">
+				<?php tinti_detalhes( $tinti_id, $tinti_tipo ); ?>
 				<a class="btn btn-dark" href="<?php echo esc_url( $tinti_orcar ); ?>" target="_blank" rel="noopener" data-position="item"><?php echo esc_html( $tinti_tipo['botao'] ); ?></a>
-			</aside>
+			</aside><?php endif; ?>
 		</section>
 
 		<?php if ( $tinti_galeria ) : ?>

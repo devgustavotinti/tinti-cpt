@@ -109,6 +109,7 @@ function tinti_recentes( $slug, $quantos, $exceto = 0 ) {
 	$busca = array(
 		'numberposts'      => $quantos,
 		'post_status'      => 'publish',
+		'has_password'     => false,
 		'exclude'          => $exceto ? array( $exceto ) : array(),
 		'fields'           => 'ids',
 		'suppress_filters' => false,
@@ -123,22 +124,26 @@ function tinti_recentes( $slug, $quantos, $exceto = 0 ) {
 
 /** Ids da galeria. */
 function tinti_galeria( $post_id ) {
-	return array_filter( array_map( 'absint', explode( ',', (string) get_post_meta( $post_id, 'tinti_galeria', true ) ) ) );
+	$valor = get_post_meta( $post_id, 'tinti_galeria', true );
+	return is_string( $valor ) ? array_filter( array_map( 'absint', explode( ',', $valor ) ), 'wp_attachment_is_image' ) : array();
 }
 
 /** Card: usado na home, na listagem e em "veja também". */
 function tinti_card( $post_id ) {
+	if ( 'publish' !== get_post_status( $post_id ) || post_password_required( $post_id ) ) {
+		return;
+	}
 	$tipo = tinti_tipo_do_post( $post_id );
 	$capa = get_post_thumbnail_id( $post_id );
 	if ( ! $capa ) {
-		$galeria = tinti_galeria( $post_id );
+		$galeria = ! empty( $tipo['galeria'] ) ? tinti_galeria( $post_id ) : array();
 		$capa    = $galeria ? reset( $galeria ) : 0;
 	}
 	$resumo = array();
 	foreach ( $tipo ? $tipo['campos'] : array() as $chave => $campo ) {
 		$valor = get_post_meta( $post_id, 'tinti_' . $chave, true );
-		if ( ! empty( $campo['card'] ) && '' !== (string) $valor ) {
-			$resumo[] = $valor;
+		if ( tinti_campo_publico( $campo ) && ! empty( $campo['card'] ) && '' !== tinti_valor_formatado( $valor, $campo ) ) {
+			$resumo[] = tinti_valor_formatado( $valor, $campo );
 		}
 	}
 	?>
