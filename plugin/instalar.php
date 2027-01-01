@@ -8,7 +8,7 @@ register_activation_hook( TINTI_DIR . 'tinti-cpt.php', 'tinti_instalar' );
 function tinti_instalar() {
 	// Tipos que o cliente ja precisa. O que foi editado no painel nao e sobrescrito.
 	$tipos = tinti_tipos();
-	foreach ( tinti_cfg( 'tipos' ) as $slug => $tipo ) {
+	foreach ( (array) tinti_cfg( 'tipos' ) as $slug => $tipo ) {
 		if ( ! isset( $tipos[ $slug ] ) ) {
 			$tipos[ $slug ] = tinti_completar_tipo( $tipo );
 		}
@@ -16,6 +16,10 @@ function tinti_instalar() {
 	update_option( 'tinti_tipos', $tipos );
 	tinti_registrar_tipos();
 	flush_rewrite_rules();
+
+	if ( ! tinti_tem_cliente() || ! is_readable( TINTI_DIR . 'cliente/home.html' ) ) {
+		return;
+	}
 
 	// Uma home só: reativar o plugin não apaga o que já foi editado.
 	$existe = get_posts(

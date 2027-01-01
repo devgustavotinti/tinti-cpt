@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tinti CPT
  * Description: Cria tipos de conteúdo (CPT) e campos pelo painel, aplica o design do cliente e entrega a home. Os dados de cada cliente ficam na pasta "cliente".
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: Tinti Marketing
  * Author URI: https://tintimarketing.com.br/
  * Requires at least: 6.4
@@ -11,18 +11,22 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TINTI_VERSAO', '1.2.0' );
+define( 'TINTI_VERSAO', '1.3.0' );
 define( 'TINTI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TINTI_URL', plugin_dir_url( __FILE__ ) );
 define( 'TINTI_CLIENTE_URL', TINTI_URL . 'cliente/assets/' );
+
+function tinti_tem_cliente() {
+	return is_readable( TINTI_DIR . 'cliente/config.php' );
+}
 
 /** Configuração do cliente: tinti_cfg( 'home', 'titulo' ). */
 function tinti_cfg( $chave, $sub = null ) {
 	static $cfg = null;
 	if ( null === $cfg ) {
-		$cfg = require TINTI_DIR . 'cliente/config.php';
+		$cfg = tinti_tem_cliente() ? (array) ( require TINTI_DIR . 'cliente/config.php' ) : array();
 	}
-	return null === $sub ? $cfg[ $chave ] : $cfg[ $chave ][ $sub ];
+	return null === $sub ? ( $cfg[ $chave ] ?? null ) : ( $cfg[ $chave ][ $sub ] ?? null );
 }
 
 /** Menu do cliente. Item de um tipo só aparece quando há publicação. */
@@ -40,7 +44,9 @@ function tinti_whats( $mensagem = '' ) {
 	return 'https://wa.me/' . tinti_cfg( 'whatsapp' ) . '?text=' . rawurlencode( $mensagem ? $mensagem : tinti_cfg( 'mensagem' ) );
 }
 
+require TINTI_DIR . 'campos.php';
 require TINTI_DIR . 'tipos.php';
+require TINTI_DIR . 'catalogo.php';
 require TINTI_DIR . 'painel.php';
 require TINTI_DIR . 'instalar.php';
 require TINTI_DIR . 'admin.php';
@@ -57,13 +63,18 @@ add_action(
 add_filter(
 	'theme_page_templates',
 	function ( $modelos ) {
-		$modelos['tinti-home'] = 'Tinti: Home';
+		if ( tinti_tem_cliente() ) {
+			$modelos['tinti-home'] = 'Tinti: Home';
+		}
 		return $modelos;
 	}
 );
 
 /** Qual modelo do plugin vale para a tela atual, se algum. */
 function tinti_modelo() {
+	if ( ! tinti_tem_cliente() ) {
+		return '';
+	}
 	if ( is_page() && 'tinti-home' === get_page_template_slug( get_queried_object_id() ) ) {
 		return 'home';
 	}
@@ -93,6 +104,7 @@ add_action(
 		if ( ! tinti_modelo() ) {
 			// Só o desenho da lista, para o shortcode funcionar em páginas do Elementor.
 			wp_enqueue_style( 'tinti-lista', TINTI_URL . 'assets/lista.css', array(), TINTI_VERSAO );
+			wp_enqueue_style( 'tinti-catalogo', TINTI_URL . 'assets/catalogo.css', array( 'tinti-lista' ), TINTI_VERSAO );
 			return;
 		}
 		// Estilos do tema e do Elementor brigariam com o desenho das telas do plugin.
@@ -104,6 +116,7 @@ add_action(
 		wp_enqueue_style( 'tinti-fontes', TINTI_CLIENTE_URL . 'fonts.css', array(), TINTI_VERSAO );
 		wp_enqueue_style( 'tinti-base', TINTI_URL . 'assets/styles.css', array( 'tinti-fontes' ), TINTI_VERSAO );
 		wp_enqueue_style( 'tinti-cpt', TINTI_URL . 'assets/cpt.css', array( 'tinti-base' ), TINTI_VERSAO );
+		wp_enqueue_style( 'tinti-catalogo', TINTI_URL . 'assets/catalogo.css', array( 'tinti-cpt' ), TINTI_VERSAO );
 		$cores = '';
 		foreach ( tinti_cfg( 'cores' ) as $nome => $valor ) {
 			$cores .= "--$nome:$valor;";
@@ -139,6 +152,6 @@ add_action(
 			),
 			tinti_cfg( 'schema' )
 		);
-		echo '<script type="application/ld+json">' . wp_json_encode( $negocio ) . "</script>\n";
+		echo '<script type="application/ld+json">' . wp_json_encode( $negocio, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . "</script>\n";
 	}
 );

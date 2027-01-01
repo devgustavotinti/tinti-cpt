@@ -32,3 +32,52 @@ Instale em **Plugins → Adicionar → Enviar plugin**. A ativação cria os tip
 O pacote de atualização não tem dados de cliente; o plugin preserva a pasta `cliente` do site. Repositório privado exige uma chave só de leitura, salva em **Tinti CPT**.
 
 Não coloque senhas nem dados de acesso de clientes neste repositório.
+
+## Versão 1.3.0 — modo independente + catálogo
+
+O ZIP de dist/ agora também pode ser instalado em um WordPress novo, sem uma pasta
+cliente/. Nesse modo, o plugin não cria uma home nem troca o template do tema:
+Astra, Gutenberg ou Elementor podem definir a aparência do site. Os sites que já
+têm cliente/config.php continuam usando os modelos próprios e a configuração
+original. Nenhum tipo existente é alterado automaticamente.
+
+### Imobiliária (ou outros segmentos)
+
+1. Abra **Tinti CPT → Usar modelo imobiliária**. Revise os campos, nomes e
+   identificadores (por padrão, imoveis) e clique em Salvar.
+2. No novo menu **Imóveis**, cadastre um item com título, descrição, imagem destacada,
+   galeria, valor, finalidade, cidade, bairro, área e demais características.
+3. Crie uma página com o shortcode [tinti_catalogo tipo="imoveis" quantidade="12"].
+   O catálogo exibe cards, filtros configurados e paginação. Os filtros de texto
+   usam correspondência exata; opções usam seleção; números e moeda usam mínimo/máximo.
+4. O detalhe de cada imóvel segue o tema em instalações independentes, com os dados
+   e a galeria adicionados ao conteúdo. Configure opcionalmente o WhatsApp do tipo.
+5. Para customizar o layout, use [tinti_campo chave="valor"] para um campo público do
+   item atual, ou [tinti_detalhes] para todos os dados públicos e a galeria. As chaves
+   aparecem no painel. O shortcode legado [tinti_lista tipo="imoveis"] continua válido.
+   Para templates totalmente personalizados, o filtro PHP
+   tinti_detalhes_automaticos permite desativar a inserção automática.
+
+Campos podem ser texto, texto longo, número, data, URL HTTP/HTTPS, moeda BRL,
+lista de opções ou sim/não. O administrador escolhe se aparecem no card, nos
+detalhes ou nos filtros. O cliente que tem permissão para editar/publicar posts
+pode preencher os dados. As permissões são as nativas de posts do WordPress;
+não há novos perfis exclusivos nesta versão. Campos existentes mantêm suas chaves.
+
+### Segurança e manutenção
+
+- Esquema administrável apenas por usuários com manage_options; alterações
+  protegidas por nonce. O salvamento de itens verifica nonce e edit_post.
+- Valores são validados por tipo e dados inválidos não substituem os anteriores.
+  A galeria aceita até 100 referências de imagens legíveis pelo usuário.
+- Campos marcados como não públicos ficam fora dos cards, filtros, detalhes e
+  shortcodes do Tinti CPT. Isso **não** é um cofre: outros plugins, a base e usuários
+  autorizados podem ter acesso. Não guarde dados pessoais, senhas ou documentos ali.
+- O catálogo pesquisa somente publicados sem senha e só aceita filtros definidos
+  pelo administrador. Imóveis vendidos/alugados permanecem publicados; se desejar
+  retirá-los do catálogo, mude o post para rascunho ou use o filtro de disponibilidade.
+- Antes de atualizar sites existentes, teste em staging e faça backup do banco e
+  da pasta cliente/. Não remova nem migre automaticamente essa pasta.
+- Testes: php tests/campos-test.php; lint: find plugin -name '*.php' -exec php -l {} \;.
+  O workflow de CI também valida o ZIP para PHP 7.4/8.3. Testes unitários isolados
+  não substituem testes integrados com WordPress/tema e uma auditoria completa.

@@ -1,0 +1,33 @@
+name: Testes Tinti CPT
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.4', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '${{ matrix.php }}'
+          coverage: none
+      - name: Validar sintaxe PHP
+        run: find plugin tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Testes de campos e filtros
+        run: php tests/campos-test.php
+      - name: Validar pacote
+        run: |
+          unzip -t dist/tinti-cpt.zip
+          python3 - <<'PY'
+          import pathlib, zipfile
+          with zipfile.ZipFile('dist/tinti-cpt.zip') as z:
+              expected = {'tinti-cpt/' + p.relative_to('plugin').as_posix(): p.read_bytes()
+                          for p in pathlib.Path('plugin').rglob('*') if p.is_file()}
+              assert {n for n in z.namelist() if not n.endswith('/')} == set(expected)
+              assert all(z.read(n) == content for n, content in expected.items())
+          PY

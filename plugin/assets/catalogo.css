@@ -1,0 +1,15 @@
+.tinti-filtros { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 14px 18px; margin-bottom: 24px; padding: 20px; border: 1px solid #d8d5ca; border-radius: 14px; background: #fff; }
+.tinti-filtros label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: #141613; }
+.tinti-filtros input,.tinti-filtros select { width: 100%; min-width: 0; height: 42px; padding: 8px 10px; border: 1px solid #b6b9b1; border-radius: 7px; color: #141613; background: white; font: inherit; }
+.tinti-filtros input:focus,.tinti-filtros select:focus { outline: 2px solid var(--lista-azul); outline-offset: 2px; }
+.tinti-filtros .tinti-acoes { grid-column: 1/-1; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.tinti-filtros .btn { cursor: pointer; background: var(--lista-azul); color: #fff; }
+.tinti-filtros .btn:hover { background: #141613; }
+.tinti-total { margin-bottom: 16px; font-size: 14px; color: #5c6058; }
+.tinti-paginacao { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; margin: 24px 0; }
+.tinti-item-detalhes .tinti-detalhes { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 12px; }
+.tinti-item-detalhes .tinti-detalhes > div { border: 1px solid #d8d5ca; border-radius: 10px; padding: 14px; }
+.tinti-item-detalhes dt { font-size: 13px; color: #5c6058; }
+.tinti-item-detalhes dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.tinti-galeria-publica { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 12px; margin: 24px 0; }
+.tinti-galeria-publica img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; }

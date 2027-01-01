@@ -21,7 +21,12 @@ add_action(
 		if ( ! is_admin() || ! isset( $_GET['tinti_item'] ) || 'post' !== $post->post_type || 'auto-draft' !== $post->post_status ) {
 			return;
 		}
-		$termo = get_term_by( 'slug', sanitize_key( $_GET['tinti_item'] ), 'category' );
+		$slug = is_string( $_GET['tinti_item'] ) ? sanitize_key( wp_unslash( $_GET['tinti_item'] ) ) : '';
+		$tipo = tinti_tipo( $slug );
+		if ( ! $tipo || 'post' !== $tipo['base'] || ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		$termo = get_term_by( 'slug', $slug, 'category' );
 		if ( $termo ) {
 			wp_set_post_categories( $post_id, array( (int) $termo->term_id ) );
 		}
@@ -60,11 +65,24 @@ function tinti_caixa( $post, $caixa ) {
 	foreach ( $tipo['campos'] as $chave => $campo ) {
 		$nome  = 'tinti_' . $chave;
 		$valor = get_post_meta( $post->ID, $nome, true );
+		$valor = is_scalar( $valor ) ? (string) $valor : '';
 		echo '<p><label for="' . esc_attr( $nome ) . '"><strong>' . esc_html( $campo['rotulo'] ) . '</strong></label><br>';
 		if ( 'textarea' === $campo['tipo'] ) {
 			echo '<textarea class="widefat" rows="4" id="' . esc_attr( $nome ) . '" name="' . esc_attr( $nome ) . '">' . esc_textarea( $valor ) . '</textarea></p>';
+		} elseif ( in_array( $campo['tipo'], array( 'select', 'boolean' ), true ) ) {
+			$opcoes = 'boolean' === $campo['tipo'] ? array( '0' => 'Não', '1' => 'Sim' ) : array_combine( tinti_opcoes_campo( $campo ), tinti_opcoes_campo( $campo ) );
+			echo '<select class="widefat" id="' . esc_attr( $nome ) . '" name="' . esc_attr( $nome ) . '"><option value="">Selecione</option>';
+			if ( '' !== $valor && ! array_key_exists( $valor, $opcoes ) ) {
+				echo '<option value="' . esc_attr( $valor ) . '" selected>' . esc_html( $valor . ' (valor anterior)' ) . '</option>';
+			}
+			foreach ( $opcoes as $opcao => $rotulo ) {
+				echo '<option value="' . esc_attr( $opcao ) . '"' . selected( $valor, (string) $opcao, false ) . '>' . esc_html( $rotulo ) . '</option>';
+			}
+			echo '</select></p>';
 		} else {
-			echo '<input type="' . esc_attr( $campo['tipo'] ) . '" class="widefat" id="' . esc_attr( $nome ) . '" name="' . esc_attr( $nome ) . '" value="' . esc_attr( $valor ) . '"></p>';
+			$tipo_input = 'money' === $campo['tipo'] ? 'number' : $campo['tipo'];
+			$extras = 'money' === $campo['tipo'] ? ' min="0" step="0.01"' : ( 'number' === $tipo_input ? ' step="any"' : '' );
+			echo '<input type="' . esc_attr( $tipo_input ) . '" class="widefat" id="' . esc_attr( $nome ) . '" name="' . esc_attr( $nome ) . '" value="' . esc_attr( $valor ) . '"' . $extras . '></p>';
 		}
 	}
 	if ( empty( $tipo['galeria'] ) ) {
@@ -93,10 +111,10 @@ add_action(
 add_action(
 	'save_post',
 	function ( $post_id, $post ) {
-		if ( ! isset( $_POST['tinti_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['tinti_nonce'] ) ), 'tinti_item' ) ) {
+		if ( ! isset( $_POST['tinti_nonce'] ) || ! is_string( $_POST['tinti_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['tinti_nonce'] ) ), 'tinti_item' ) ) {
 			return;
 		}
-		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
 		foreach ( tinti_tipos_no_editor( $post->post_type ) as $tipo ) {
@@ -105,19 +123,19 @@ add_action(
 				if ( ! isset( $_POST[ $nome ] ) ) {
 					continue;
 				}
-				$valor = wp_unslash( $_POST[ $nome ] );
-				if ( 'url' === $campo['tipo'] ) {
-					$valor = esc_url_raw( $valor );
-				} elseif ( 'textarea' === $campo['tipo'] ) {
-					$valor = sanitize_textarea_field( $valor );
-				} else {
-					$valor = sanitize_text_field( $valor );
+				$valor = tinti_validar_campo( wp_unslash( $_POST[ $nome ] ), $campo );
+				if ( null !== $valor ) {
+					update_post_meta( $post_id, $nome, wp_slash( $valor ) );
 				}
-				update_post_meta( $post_id, $nome, $valor );
 			}
 		}
-		if ( isset( $_POST['tinti_galeria'] ) ) {
+		$tipo = tinti_tipo_do_post( $post_id );
+		if ( $tipo && ! empty( $tipo['galeria'] ) && isset( $_POST['tinti_galeria'] ) && is_string( $_POST['tinti_galeria'] ) && current_user_can( 'upload_files' ) ) {
 			$ids = array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_POST['tinti_galeria'] ) ) ) ) );
+			$ids = array_slice( array_unique( $ids ), 0, 100 );
+			$ids = array_filter( $ids, function ( $id ) {
+				return 'attachment' === get_post_type( $id ) && wp_attachment_is_image( $id ) && current_user_can( 'read_post', $id );
+			} );
 			update_post_meta( $post_id, 'tinti_galeria', implode( ',', $ids ) );
 		}
 	},

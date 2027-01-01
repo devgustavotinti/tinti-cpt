@@ -1,4 +1,4 @@
 {
-  "version": "1.2.0",
-  "changelog": "A lista de obras funciona dentro de paginas do Elementor."
+  "version": "1.3.0",
+  "changelog": "Instalação sem arquivo de cliente, modelo imobiliário editável, novos tipos de campo, catálogo filtrável, detalhes dinâmicos e validação de dados."
 }
