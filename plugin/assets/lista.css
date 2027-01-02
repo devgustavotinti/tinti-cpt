@@ -23,3 +23,5 @@
 .tinti-lista .vazio { margin: 0; text-align: center; color: #5c6058; }
 @media (max-width: 1024px) { .tinti-lista .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) { .tinti-lista .grid { grid-template-columns: minmax(0, 1fr); } .tinti-lista .card { border-radius: 16px; } }
+
+.tinti-dados dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 16px}.tinti-dados dd{margin:0;overflow-wrap:anywhere}.tinti-dados-galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}.tinti-dados-galeria img{width:100%;height:auto;display:block}

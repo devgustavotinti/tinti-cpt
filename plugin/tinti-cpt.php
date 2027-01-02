@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tinti CPT
  * Description: Cria tipos de conteúdo (CPT) e campos pelo painel, aplica o design do cliente e entrega a home. Os dados de cada cliente ficam na pasta "cliente".
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: Tinti Marketing
  * Author URI: https://tintimarketing.com.br/
  * Requires at least: 6.4
@@ -11,23 +11,28 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TINTI_VERSAO', '1.2.0' );
+define( 'TINTI_VERSAO', '1.3.0' );
 define( 'TINTI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TINTI_URL', plugin_dir_url( __FILE__ ) );
 define( 'TINTI_CLIENTE_URL', TINTI_URL . 'cliente/assets/' );
+
+/** Sem configuração específica, o plugin funciona com o tema ativo. */
+function tinti_tem_cliente() {
+	return is_readable( TINTI_DIR . 'cliente/config.php' );
+}
 
 /** Configuração do cliente: tinti_cfg( 'home', 'titulo' ). */
 function tinti_cfg( $chave, $sub = null ) {
 	static $cfg = null;
 	if ( null === $cfg ) {
-		$cfg = require TINTI_DIR . 'cliente/config.php';
+		$cfg = tinti_tem_cliente() ? (array) ( require TINTI_DIR . 'cliente/config.php' ) : array();
 	}
-	return null === $sub ? $cfg[ $chave ] : $cfg[ $chave ][ $sub ];
+	return null === $sub ? ( $cfg[ $chave ] ?? null ) : ( $cfg[ $chave ][ $sub ] ?? null );
 }
 
 /** Menu do cliente. Item de um tipo só aparece quando há publicação. */
 function tinti_menu() {
-	$menu = tinti_cfg( 'menu' );
+	$menu = (array) tinti_cfg( 'menu' );
 	foreach ( array_keys( tinti_tipos() ) as $slug ) {
 		if ( ! tinti_recentes( $slug, 1 ) ) {
 			unset( $menu[ $slug ] );
@@ -41,6 +46,7 @@ function tinti_whats( $mensagem = '' ) {
 }
 
 require TINTI_DIR . 'tipos.php';
+require TINTI_DIR . 'modelos.php';
 require TINTI_DIR . 'painel.php';
 require TINTI_DIR . 'instalar.php';
 require TINTI_DIR . 'admin.php';
@@ -57,13 +63,18 @@ add_action(
 add_filter(
 	'theme_page_templates',
 	function ( $modelos ) {
-		$modelos['tinti-home'] = 'Tinti: Home';
+		if ( tinti_tem_cliente() ) {
+			$modelos['tinti-home'] = 'Tinti: Home';
+		}
 		return $modelos;
 	}
 );
 
 /** Qual modelo do plugin vale para a tela atual, se algum. */
 function tinti_modelo() {
+	if ( ! tinti_tem_cliente() ) {
+		return '';
+	}
 	if ( is_page() && 'tinti-home' === get_page_template_slug( get_queried_object_id() ) ) {
 		return 'home';
 	}

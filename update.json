@@ -1,4 +1,4 @@
 {
-  "version": "1.2.0",
-  "changelog": "A lista de obras funciona dentro de paginas do Elementor."
+  "version": "1.3.0",
+  "changelog": "Modelos editáveis para veículos, imóveis, quartos, obras e máquinas; instalação genérica com o tema ativo; shortcode de dados e galeria."
 }

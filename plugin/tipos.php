@@ -190,3 +190,42 @@ add_shortcode(
 		return ob_get_clean();
 	}
 );
+
+/** [tinti_dados] - dados e galeria do item atual, para qualquer tema/Elementor. */
+add_shortcode(
+	'tinti_dados',
+	function () {
+		$id = get_the_ID();
+		$tipo = tinti_tipo_do_post( $id );
+		if ( ! $tipo || post_password_required( $id ) || ( 'publish' !== get_post_status( $id ) && ! current_user_can( 'read_post', $id ) ) ) {
+			return '';
+		}
+		ob_start();
+		echo '<div class="tinti-dados"><dl>';
+		foreach ( $tipo['campos'] as $chave => $campo ) {
+			$valor = get_post_meta( $id, 'tinti_' . $chave, true );
+			if ( ! is_scalar( $valor ) || '' === (string) $valor ) {
+				continue;
+			}
+			echo '<dt><strong>' . esc_html( $campo['rotulo'] ) . '</strong></dt><dd>';
+			if ( 'url' === $campo['tipo'] ) {
+				echo '<a href="' . esc_url( $valor ) . '">Abrir link</a>';
+			} elseif ( 'date' === $campo['tipo'] ) {
+				echo esc_html( mysql2date( 'd/m/Y', $valor ) );
+			} else {
+				echo nl2br( esc_html( $valor ) );
+			}
+			echo '</dd>';
+		}
+		echo '</dl>';
+		if ( ! empty( $tipo['galeria'] ) ) {
+			echo '<div class="tinti-dados-galeria">';
+			foreach ( tinti_galeria( $id ) as $foto ) {
+				echo wp_get_attachment_image( $foto, 'medium_large', false, array( 'loading' => 'lazy' ) );
+			}
+			echo '</div>';
+		}
+		echo '</div>';
+		return ob_get_clean();
+	}
+);

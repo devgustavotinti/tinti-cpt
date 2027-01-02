@@ -42,6 +42,7 @@ function tinti_painel_lista() {
 		echo '<div class="notice notice-success is-dismissible"><p>Salvo.</p></div>';
 	}
 	tinti_painel_home();
+	tinti_painel_modelos();
 	echo '<table class="widefat striped"><thead><tr><th>Nome</th><th>Como é salvo</th><th>Campos</th><th>Onde aparece</th><th>Para listar em outra página</th><th>Ações</th></tr></thead><tbody>';
 	foreach ( tinti_tipos() as $slug => $tipo ) {
 		$editar  = admin_url( 'admin.php?page=tinti-cpt&acao=editar&tipo=' . $slug );
@@ -49,7 +50,7 @@ function tinti_painel_lista() {
 		echo '<tr><td><strong><a href="' . esc_url( $editar ) . '">' . esc_html( $tipo['plural'] ) . '</a></strong></td>';
 		echo '<td>' . ( 'post' === $tipo['base'] ? 'Post comum, categoria ' : 'CPT ' ) . '<code>' . esc_html( $slug ) . '</code></td>';
 		echo '<td>' . esc_html( implode( ', ', wp_list_pluck( $tipo['campos'], 'rotulo' ) ) ) . '</td>';
-		echo '<td>Seção "' . esc_html( $tipo['titulo'] ) . '" na home (com publicação) e <a href="' . esc_url( tinti_link_lista( $slug ) ) . '" target="_blank">página de listagem</a></td>';
+		echo '<td>' . ( tinti_tem_cliente() ? 'Seção &quot;' . esc_html( $tipo['titulo'] ) . '&quot; na home, quando utilizada, e ' : '' ) . '<a href="' . esc_url( tinti_link_lista( $slug ) ) . '" target="_blank" rel="noopener">página de listagem</a></td>';
 		echo '<td><code>[tinti_lista tipo="' . esc_html( $slug ) . '"]</code></td>';
 		echo '<td><a href="' . esc_url( $editar ) . '">Editar</a> | <a href="' . esc_url( $excluir ) . '" onclick="return confirm(\'Remover este tipo? As publicações continuam no banco, mas deixam de aparecer.\')">Excluir</a></td></tr>';
 	}
@@ -76,7 +77,22 @@ function tinti_linha_de_campo( $i, $chave, $campo ) {
 function tinti_painel_formulario( $slug ) {
 	$tipo  = $slug ? tinti_tipo( $slug ) : null;
 	$dados = $tipo ? $tipo : array( 'singular' => '', 'plural' => '', 'base' => 'cpt', 'icone' => 'dashicons-portfolio', 'galeria' => true, 'campos' => array(), 'etiqueta' => '', 'titulo' => '', 'texto' => '', 'botao' => '' );
+	$modelo = '';
+	if ( ! $tipo ) {
+		$modelos = tinti_modelos();
+		$pedido = isset( $_GET['modelo'] ) ? sanitize_key( $_GET['modelo'] ) : '';
+		if ( isset( $modelos[ $pedido ] ) ) {
+			$modelo = $pedido;
+			$dados = $modelos[ $modelo ];
+		}
+	}
 	echo '<h1>' . ( $tipo ? 'Editar: ' . esc_html( $tipo['plural'] ) : 'Novo tipo de conteúdo' ) . '</h1>';
+	if ( ! $tipo ) {
+		tinti_painel_modelos( $modelo );
+		if ( $modelo && ( tinti_tipo( $modelo ) || post_type_exists( $modelo ) ) ) {
+			echo '<div class="notice notice-warning inline"><p>O identificador deste modelo já está em uso. Escolha outro identificador antes de salvar; nenhum tipo existente será substituído.</p></div>';
+		}
+	}
 	if ( isset( $_GET['erro'] ) ) {
 		echo '<div class="notice notice-error"><p>Preencha os dois nomes e use um identificador que ainda não exista.</p></div>';
 	}
@@ -92,7 +108,7 @@ function tinti_painel_formulario( $slug ) {
 		// Identificador e forma de salvar ficam travados: mudar deixaria as publicações órfãs.
 		echo '<tr><th>Identificador</th><td><code>' . esc_html( $slug ) . '</code> (' . ( 'post' === $dados['base'] ? 'post comum' : 'CPT' ) . ')</td></tr>';
 	} else {
-		echo '<tr><th><label for="slug">Identificador (endereço)</label></th><td><input type="text" class="regular-text" id="slug" name="slug" maxlength="20" placeholder="Ex.: obras"><p class="description">Minúsculas, sem espaço. Em branco, sai do nome no plural.</p></td></tr>';
+		echo '<tr><th><label for="slug">Identificador (endereço)</label></th><td><input type="text" class="regular-text" id="slug" name="slug" maxlength="20" value="' . esc_attr( $modelo ) . '" placeholder="Ex.: obras"><p class="description">Minúsculas, sem espaço. Em branco, sai do nome no plural.</p></td></tr>';
 		echo '<tr><th>Como salvar</th><td><label><input type="radio" name="base" value="cpt" checked> CPT, com menu próprio no painel</label><br><label><input type="radio" name="base" value="post"> Post comum, numa categoria</label></td></tr>';
 	}
 	echo '<tr><th><label for="icone">Ícone do menu</label></th><td><input type="text" class="regular-text" id="icone" name="icone" value="' . esc_attr( $dados['icone'] ) . '"><p class="description">Nome de um <a href="https://developer.wordpress.org/resource/dashicons/" target="_blank" rel="noopener">Dashicon</a>.</p></td></tr>';
@@ -234,6 +250,9 @@ function tinti_pagina_home() {
 }
 
 function tinti_painel_home() {
+	if ( ! tinti_tem_cliente() ) {
+		return;
+	}
 	$home = tinti_pagina_home();
 	if ( ! $home ) {
 		return;
@@ -259,7 +278,7 @@ add_action(
 		}
 		check_admin_referer( 'tinti_publicar_home' );
 		$home = tinti_pagina_home();
-		if ( $home ) {
+		if ( $home && tinti_tem_cliente() ) {
 			wp_publish_post( $home->ID );
 			// Rascunho nunca publicado não tem endereço; garante o definido no SEO.
 			wp_update_post( array( 'ID' => $home->ID, 'post_name' => tinti_cfg( 'home', 'slug' ), 'post_status' => 'publish' ) );

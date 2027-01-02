@@ -64,7 +64,7 @@ function tinti_caixa( $post, $caixa ) {
 		if ( 'textarea' === $campo['tipo'] ) {
 			echo '<textarea class="widefat" rows="4" id="' . esc_attr( $nome ) . '" name="' . esc_attr( $nome ) . '">' . esc_textarea( $valor ) . '</textarea></p>';
 		} else {
-			echo '<input type="' . esc_attr( $campo['tipo'] ) . '" class="widefat" id="' . esc_attr( $nome ) . '" name="' . esc_attr( $nome ) . '" value="' . esc_attr( $valor ) . '"></p>';
+			echo '<input type="' . esc_attr( $campo['tipo'] ) . '"' . ( 'number' === $campo['tipo'] ? ' step="any"' : '' ) . ' class="widefat" id="' . esc_attr( $nome ) . '" name="' . esc_attr( $nome ) . '" value="' . esc_attr( $valor ) . '"></p>';
 		}
 	}
 	if ( empty( $tipo['galeria'] ) ) {
